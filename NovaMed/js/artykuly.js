@@ -113,7 +113,7 @@ async function pobierzArtykuly(odNowa) {
       nowe = j.results.map(({ id, bibjson: a }) => { const doi = a.identifier?.find((x) => x.type.toLowerCase() === "doi")?.id; return { tytul: czysty(a.title), autorzy: (a.author || []).slice(0, 8).map((x) => x.name).join(", "), zrodlo: a.journal?.title || "DOAJ", data: [a.year, a.month && String(a.month).padStart(2, "0")].filter(Boolean).join("-"), abstrakt: czysty(a.abstract), url: doi ? "https://doi.org/" + doi : "https://doaj.org/article/" + id, znak: "Otwarty dostęp" }; });
     } else {
       const cz = [`TITLE_ABS:(${art.zapytanie})`];
-      cz.push(zr === "PPR" ? "SRC:PPR" : "SRC:MED");
+      cz.push(zr === "PPR" ? "SRC:PPR" : "SRC:MED", `FIRST_PDATE:[1900-01-01 TO ${dzis}]`);
       if (zr === "POL") cz.push("LANG:pol");
       if (typy[$("artType").value] && zr !== "PPR") cz.push(typy[$("artType").value]);
       if ($("artOpen").checked) cz.push("OPEN_ACCESS:y");

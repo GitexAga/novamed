@@ -56,10 +56,10 @@ async function szukajRozdzialow(q) {
   $("ksNcbiQ").value = q; $("ksNcbiStan").textContent = "Szukam rozdziałów…"; $("ksNcbi").innerHTML = "";
   try {
     const en = /^[\x00-\x7F]+$/.test(q) && q.includes(" ") ? q : (await naAngielski(q)) || q, B = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
-    const ids = (await pobierzJson(B + "esearch.fcgi?" + new URLSearchParams({ db: "books", term: `${en} AND statpearls[book]`, retmode: "json", retmax: 14, sort: "relevance" }))).esearchresult.idlist || [];
+    const ids = (await pobierzJson(B + "esearch.fcgi?" + new URLSearchParams({ db: "books", term: `${en} AND statpearls[book] AND chapter[rtype]`, retmode: "json", retmax: 16, sort: "relevance" }))).esearchresult.idlist || [];
     const w = ids.length ? (await pobierzJson(B + "esummary.fcgi?" + new URLSearchParams({ db: "books", id: ids.join(), retmode: "json" }))).result : {}, byly = new Set();
     const l = ids.map((i) => w[i]).filter((x) => x && /^NBK\d+$/.test(x.chapteraccessionid || "") && !byly.has(x.chapteraccessionid) && byly.add(x.chapteraccessionid));
-    $("ksNcbi").innerHTML = l.map((x) => `<a class="btn" target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/books/${x.chapteraccessionid}/">${esc(czysty(x.title))} ↗</a>`).join("");
+    $("ksNcbi").innerHTML = l.map((x) => `<a class="btn" target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/books/${x.chapteraccessionid}/">${esc(czysty((x.bookinfo || "").match(/type="chapter"[^>]*><Title>(.*?)<\/Title>/)?.[1] || x.title))} ↗</a>`).join("");
     $("ksNcbiStan").textContent = l.length ? `StatPearls, hasło „${en}”.` : "Brak rozdziałów. Spróbuj krótszego hasła.";
   } catch (_) { $("ksNcbiStan").textContent = "Bookshelf nie odpowiada. Spróbuj za chwilę."; }
 }

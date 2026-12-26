@@ -14,14 +14,29 @@ function zdjeciaCommons() {
   })().catch((e) => { commonsObietnica = null; throw e; }));
 }
 const bezp = (u) => (/^https:\/\/([a-z]+\.)?wikimedia\.org\//.test(u) ? u : "");
+/* Wikimedia odrzuca zbyt wiele próśb naraz: pobieramy po 3 zdjęcia i ponawiamy nieudane */
+const kolejkaFoto = []; let fotoWToku = 0;
+function nastepneFoto() {
+  while (fotoWToku < 3 && kolejkaFoto.length) { const z = kolejkaFoto.shift(); fotoWToku++; z().finally(() => { fotoWToku--; nastepneFoto(); }); }
+}
+function pobierzFoto(img, url) {
+  return new Promise((ok, nie) => {
+    kolejkaFoto.push(async () => {
+      for (let i = 0; i < 5; i++) {
+        const udane = await new Promise((r) => { img.onload = () => r(true); img.onerror = () => r(false); img.removeAttribute("src"); img.src = url; });
+        if (udane) return ok(); await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+      }
+      nie();
+    }); nastepneFoto();
+  });
+}
 async function wstawZdjecie(box, plik, alt, male) {
   box.innerHTML = `<span class="pusto">Wczytuję zdjęcie…</span>`;
   try {
     const z = (await zdjeciaCommons())[plik]; if (!z) throw 0;
-    const img = new Image(); img.alt = alt; img.loading = "lazy"; img.decoding = "async";
-    img.onerror = () => { box.innerHTML = `<span class="pusto">Nie udało się wczytać zdjęcia. <a href="${esc(bezp(z.strona))}" target="_blank" rel="noopener">Otwórz na Wikimedia</a></span>`; };
-    img.src = male ? bezp(z.url).replace("/960px-", "/330px-") : bezp(z.url);
-    box.innerHTML = ""; box.appendChild(img); return z;
+    const img = new Image(); img.alt = alt; img.decoding = "async";
+    const blad = () => { box.innerHTML = `<span class="pusto">Nie udało się wczytać zdjęcia. <a href="${esc(bezp(z.strona))}" target="_blank" rel="noopener">Otwórz na Wikimedia</a></span>`; };
+    pobierzFoto(img, male ? bezp(z.url).replace("/960px-", "/330px-") : bezp(z.url)).then(() => { box.innerHTML = ""; box.appendChild(img); }, blad); return z;
   } catch (_) { box.innerHTML = `<span class="pusto">Zdjęcia wymagają internetu. Odśwież stronę, gdy wróci połączenie.</span>`; }
 }
 const podpisZdjecia = (z) => (z ? `Zdjęcie: ${esc(z.autor)}, ${esc(z.lic)}, <a href="${esc(bezp(z.strona))}" target="_blank" rel="noopener">plik źródłowy</a>` : "");
@@ -99,7 +114,8 @@ async function szukajPreparatow(q, od) {
     const bak = /gram stain|parasite|smear/.test(q), slowa = q.split(" "), gs = `filetype:bitmap (${slowa.length > 1 && !bak ? slowa.join(" OR ") : q})${bak ? "" : " (histology OR histopathology OR micrograph)"}`;
     const j = await pobierzJson("https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: 2, origin: "*", generator: "search", gsrsearch: gs, gsrnamespace: 6, gsrlimit: 20, gsroffset: od || 0, prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: 330, iiextmetadatafilter: "Artist|LicenseShortName" }));
     if (nr !== wiecej.nr) return; const l = (j.query?.pages || []).filter((x) => x.imageinfo && bezp(x.imageinfo[0].thumburl)).sort((a, b) => a.index - b.index); wiecej.dalej = j.continue?.gsroffset || null;
-    $("wiecejSiatka").insertAdjacentHTML("beforeend", l.map((x) => { const f = x.imageinfo[0], m = f.extmetadata || {}; return `<a class="panel prep-karta" target="_blank" rel="noopener" href="${esc(bezp(f.descriptionurl))}"><span class="prep-mini"><img loading="lazy" alt="" src="${esc(f.thumburl)}" /></span><b>${esc(x.title.replace(/^File:|\.\w+$/g, "").replace(/_/g, " ").slice(0, 70))}</b><span class="zrodlo ks-aut">${esc(czysty(m.Artist?.value || "").slice(0, 60))} · ${esc(czysty(m.LicenseShortName?.value || ""))}</span></a>`; }).join(""));
+    $("wiecejSiatka").insertAdjacentHTML("beforeend", l.map((x) => { const f = x.imageinfo[0], m = f.extmetadata || {}; return `<a class="panel prep-karta" target="_blank" rel="noopener" href="${esc(bezp(f.descriptionurl))}"><span class="prep-mini"><img alt="" data-foto="${esc(f.thumburl)}" /></span><b>${esc(x.title.replace(/^File:|\.\w+$/g, "").replace(/_/g, " ").slice(0, 70))}</b><span class="zrodlo ks-aut">${esc(czysty(m.Artist?.value || "").slice(0, 60))} · ${esc(czysty(m.LicenseShortName?.value || ""))}</span></a>`; }).join(""));
+    $("wiecejSiatka").querySelectorAll("[data-foto]").forEach((i) => { const u = i.dataset.foto; i.removeAttribute("data-foto"); pobierzFoto(i, u).catch(() => i.remove()); });
     $("wiecejStan").textContent = $("wiecejSiatka").children.length ? "Opisy są po angielsku i pochodzą od autorów zdjęć. Kliknij, żeby zobaczyć pełną rozdzielczość." : "Brak zdjęć. Spróbuj innego hasła."; $("wiecejDalej").hidden = !wiecej.dalej;
   } catch (_) { if (nr === wiecej.nr) $("wiecejStan").textContent = "Nie udało się pobrać zdjęć. Sprawdź internet."; }
 }
