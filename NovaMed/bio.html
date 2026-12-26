@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaMed Precision — Atlas 3D, Patologia i Farmakologia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="labo.css" />
+  <script src="lib/three.min.js" defer></script>
+  <script src="dane/modele3d.js" defer></script>
+  <script src="dane/cialo_spis.js" defer></script>
+  <script src="dane/opisy_ciala.js" defer></script>
+  <script src="dane/anatomy.js" defer></script>
+  <script src="dane/pathology.js" defer></script>
+  <script src="dane/pharmacology.js" defer></script>
+  <script src="dane/egzamin.js" defer></script>
+  <script src="dane/preparaty.js" defer></script>
+  <script src="dane/chemia.js" defer></script>
+  <script src="dane/obrazowanie.js" defer></script>
+  <script src="dane/pacjenci.js" defer></script>
+  <script src="dane/pacjenci2.js" defer></script>
+  <script src="dane/pierwiastki.js" defer></script>
+  <script src="dane/specjalizacje.js" defer></script>
+  <script src="dane/praktyka.js" defer></script>
+  <script src="dane/ksiazki.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="js/nauka.js" defer></script>
+  <script src="js/artykuly.js" defer></script>
+  <script src="js/scena3d.js" defer></script>
+  <script src="js/atlas3d.js" defer></script>
+  <script src="js/sylwetki.js" defer></script>
+  <script src="js/cialo.js" defer></script>
+  <script src="js/preparaty.js" defer></script>
+  <script src="js/ekg.js" defer></script>
+  <script src="js/pacjent.js" defer></script>
+  <script src="js/lek.js" defer></script>
+  <script src="js/procesy.js" defer></script>
+  <script src="js/laboratorium.js" defer></script>
+  <script src="js/pierwiastki.js" defer></script>
+  <script src="js/ksiazki.js" defer></script>
+  <script src="js/specjalizacje.js" defer></script>
+  <script src="js/start.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>NovaMed <small>MED-EDU 3D</small></span>
+      </a>
+      <nav class="nav" aria-label="Nawigacja główna">
+        <details class="menu"><summary>Budowa</summary><div><a href="#atlas3d">Atlas 3D</a><a href="#procesy">Procesy</a><a href="#preparaty">Preparaty i chemia</a><a href="#pierwiastki">Pierwiastki</a></div></details>
+        <details class="menu"><summary>Klinika</summary><div><a href="#specjalizacje">Specjalizacje</a><a href="#choroby">Choroby</a><a href="#farmakologia">Leki</a><a href="#obrazowanie">EKG i RTG</a></div></details>
+        <details class="menu"><summary>Praktyka</summary><div><a href="#pacjent">Wirtualny pacjent</a><a href="#laboratorium">Laboratorium</a><a href="#lab">Kalkulatory</a></div></details>
+        <details class="menu"><summary>Biblioteka</summary><div><a href="#ksiazki">Książki i PDF</a><a href="#artykuly">Artykuły</a><a href="#notatki">Notatki</a><a href="#fiszki">Fiszki</a></div></details>
+        <a href="#lek">LEK</a>
+      </nav>
+      <div class="search-box">
+        <input id="globalSearch" type="search" placeholder="Szukaj: łuszczyca, hipokamp..." aria-label="Wyszukaj chorobę, lek, strukturę lub artykuł" autocomplete="off" />
+        <div id="searchResults" class="search-results" hidden></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- TELEMETRIA & EKG -->
+    <section id="monitor" data-widok="start" class="section hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="badge">MEDICAL STUDENT WORKBENCH · 3D &amp; PHARMACOLOGY</div>
+          <h1>Interaktywna anatomia 3D, patologia i farmakologia w jednym panelu.</h1>
+          <p class="lead">
+            Łącz obrazowanie 3D narządów z mechanizmami chorób, grupami leków, parametrami
+            laboratoryjnymi oraz szybkim treningiem przed egzaminem.
+          </p>
+          <div class="rhythm-controls" role="group" aria-label="Tryb rytmu EKG">
+            <button type="button" class="btn active" data-rhythm="normal">Normalny</button>
+            <button type="button" class="btn" data-rhythm="tachy">Tachykardia</button>
+            <button type="button" class="btn" data-rhythm="brady">Bradykardia</button>
+            <button type="button" class="btn" data-rhythm="exercise">Wysiłek</button>
+            <button type="button" class="btn" id="toggleEcgBtn">Pauza EKG</button>
+          </div>
+          <div class="vitals-row">
+            <div class="vital-card">
+              <span>Tętno (HR)</span>
+              <strong id="hrValue">72 bpm</strong>
+            </div>
+            <div class="vital-card">
+              <span>SpO2</span>
+              <strong id="spo2Value">99%</strong>
+            </div>
+            <div class="vital-card">
+              <span>Ciśnienie</span>
+              <strong id="bpValue">118/76</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel ecg-panel">
+          <div class="panel-head">
+            <span>LEAD II · LIVE ECG STREAM</span>
+            <span class="status-dot" id="ecgStatus">ONLINE</span>
+          </div>
+          <canvas id="ecgCanvas" width="640" height="280"></canvas>
+        </div>
+      </div>
+      <div class="container plan-row" aria-label="Twoje postępy">
+        <label class="vital-card"><span>Do egzaminu końcowego</span><strong id="statEgz">ustaw datę</strong><input type="date" id="examDate" aria-label="Data egzaminu" /></label>
+        <a class="vital-card" href="#fiszki"><span>Fiszki na dziś</span><strong id="statFiszki">0</strong></a>
+        <a class="vital-card" href="#lek"><span>Skuteczność w pytaniach</span><strong id="statQuiz">–</strong></a>
+        <div class="vital-card"><span>Nauka bez przerwy</span><strong id="statSeria">0 dni</strong></div>
+      </div>
+      <div class="container kafelki">
+        <a class="panel info-card" href="#atlas3d"><b>Całe ciało w 3D</b><span>Mężczyzna, kobieta i dziecko: ponad 3000 struktur</span></a>
+        <a class="panel info-card" href="#procesy"><b>Procesy na żywo</b><span>Przepływ krwi, cykl, ciąża, nerka, impuls nerwowy</span></a>
+        <a class="panel info-card" href="#specjalizacje"><b>77 specjalizacji</b><span>Czego się uczyć, zabiegi i narzędzia</span></a>
+        <a class="panel info-card" href="#pacjent"><b>Dyżur bez końca</b><span>24 scenariusze, po każdym pacjencie następny</span></a>
+        <a class="panel info-card" href="#laboratorium"><b>Wirtualne laboratorium</b><span>Mieszaj, ogrzewaj, barw i zaczynaj od nowa</span></a>
+        <a class="panel info-card" href="#pierwiastki"><b>Pierwiastki w medycynie</b><span>118 atomów, normy, niedobory i zatrucia</span></a>
+        <a class="panel info-card" href="#preparaty"><b>Preparaty i chemia</b><span>35 opisanych zdjęć i wyszukiwarka kolejnych</span></a>
+        <a class="panel info-card" href="#ksiazki"><b>Książki i PDF</b><span>Czytaj swoje pliki i stare atlasy</span></a>
+        <a class="panel info-card" href="#lek"><b>Pytania LEK</b><span>Nauka, powtórka błędów i egzamin próbny</span></a>
+        <a class="panel info-card" href="#obrazowanie"><b>EKG i RTG</b><span>16 zapisów EKG, 11 zdjęć do opisania</span></a>
+        <a class="panel info-card" href="#artykuly"><b>Najnowsze badania</b><span>Siedem źródeł publikacji na bieżąco</span></a>
+        <a class="panel info-card" href="#notatki"><b>Notatki i fiszki</b><span>Zapisuj, powtarzaj, drukuj</span></a>
+      </div>
+    </section>
+
+    <!-- ATLAS 3D NARZĄDÓW -->
+    <section id="atlas3d" data-widok="atlas" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Atlas anatomiczny 3D</h2>
+            <p>Włączaj warstwy, klikaj struktury i zdejmuj je po kolei jak na sekcji.</p>
+          </div>
+          <div class="filters"><button type="button" class="chip active" data-tryb="cialo">Całe ciało</button><button type="button" class="chip" data-tryb="narzady">Narządy z bliska</button></div>
+        </div>
+        <div id="cialoBox">
+          <div class="filters cialo-typ" id="cialoTyp"><button type="button" class="btn active" data-typ="m">Mężczyzna</button><button type="button" class="btn" data-typ="k">Kobieta</button><button type="button" class="btn" data-typ="d">Dziecko</button><select id="cialoWiek" class="pole waskie" aria-label="Wiek dziecka" hidden><option value="1">1 rok</option><option value="3">3 lata</option><option value="6">6 lat</option><option value="10">10 lat</option><option value="14">14 lat</option></select></div>
+          <p class="kliniczny" id="cialoInfo" hidden></p>
+          <div class="filters" id="cialoObszary"></div>
+          <div class="cialo-grid">
+            <div class="panel cialo-warstwy"><h4>Warstwy</h4><div id="cialoWarstwy"></div><p class="zrodlo" id="cialoIle"></p></div>
+            <div class="panel atlas-stage" id="cialoScena">
+              <div class="scan-line" aria-hidden="true"></div>
+              <div class="cialo-stan" id="cialoStan" aria-live="polite"></div>
+              <div class="cialo-dymek" id="cialoDymek" hidden></div>
+              <div class="zoom-box"><button type="button" class="btn" id="cialoPlus" aria-label="Przybliż">+</button><button type="button" class="btn" id="cialoMinus" aria-label="Oddal">−</button></div>
+              <div class="hud-hint">Przeciągnij: obrót · Shift lub prawy przycisk: przesuń · Klik: nazwa</div>
+            </div>
+            <div class="panel cialo-bok">
+              <input type="search" class="pole" id="cialoSzukaj" placeholder="Znajdź: nerw łokciowy, femur…" aria-label="Szukaj struktury" />
+              <div id="cialoLista" class="note-list"></div>
+              <div id="cialoKarta" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="filters" style="margin-top:14px">
+            <span class="filters" id="cialoWidok" style="margin:0"><button type="button" class="btn" data-v="0">Przód</button><button type="button" class="btn" data-v="3.1416">Tył</button><button type="button" class="btn" data-v="1.5708">Bok</button></span>
+            <button type="button" class="btn" id="cialoCofnij">Cofnij ukrycie</button>
+            <button type="button" class="btn" id="cialoReset">Od nowa</button>
+            <button type="button" class="btn active" id="cialoQuizBtn">Egzamin ze szpilkami</button>
+          </div>
+        </div>
+        <div id="narzadyBox" hidden>
+          <div class="filters" id="organChips"></div>
+        <div class="filters atlas-tools" id="atlasTools">
+          <label class="suwak">Rozłóż <input type="range" id="explodeRange" min="0" max="100" value="0" /></label>
+          <button type="button" class="btn" id="xrayToggleBtn">Tryb X-Ray: WYŁ</button>
+          <button type="button" class="btn" id="gameBtn">Gra: znajdź strukturę</button>
+          <button type="button" class="btn" id="resetBtn">Od nowa</button>
+        </div>
+        <div class="atlas-grid">
+          <div class="panel atlas-stage" id="threeContainer">
+            <div class="scan-line" aria-hidden="true"></div>
+            <div class="struct-label" id="structLabel" hidden>
+              <strong id="structName"></strong><em id="structLat"></em>
+              <div id="structActions" class="filters">
+                <button type="button" class="btn" id="structHide">Ukryj</button>
+                <button type="button" class="btn" id="structCard">Do fiszek</button>
+                <button type="button" class="btn" id="structNote">Do notatek</button>
+              </div>
+            </div>
+            <div class="game-box" id="gameBox" aria-live="polite" hidden></div>
+            <div class="zoom-box"><button type="button" class="btn" id="zoomIn" aria-label="Przybliż">+</button><button type="button" class="btn" id="zoomOut" aria-label="Oddal">−</button></div>
+            <div class="hud-hint">Przeciągnij: obrót · Scroll: zoom · Klik: nazwa</div>
+          </div>
+
+          <div class="panel organ-info">
+            <div class="organ-tag" id="organTag">UKŁAD NERWOWY</div>
+            <h3 id="organTitle">Mózg i OUN</h3>
+            <p id="organDesc"></p>
+            <div class="sub-block">
+              <h4>Kluczowe funkcje fizjologiczne</h4>
+              <ul class="bullet-list" id="organFunctions"></ul>
+            </div>
+            <div class="sub-block">
+              <h4>Powiązane jednostki chorobowe</h4>
+              <div class="tag-row" id="organDiseases"></div>
+            </div>
+            <div class="sub-block">
+              <h4>Główne grupy leków</h4>
+              <div class="tag-row" id="organDrugs"></div>
+            </div>
+            <div class="sub-block">
+              <h4>Struktury w modelu</h4>
+              <div class="tag-row struct-list" id="structList"></div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREPARATY I CHEMIA -->
+    <section id="preparaty" data-widok="preparaty" class="section">
+      <div class="container">
+        <div class="section-head"><div><h2>Preparaty mikroskopowe</h2><p>Kliknij zdjęcie, żeby zobaczyć, czego szukać i z czego zbudowana jest tkanka.</p></div><button type="button" class="btn active" id="prepQuizBtn">Rozpoznaj preparat</button></div>
+        <div class="filters" id="prepFiltry"></div>
+        <div class="panel prep-szczegol" id="prepSzczegol" hidden></div>
+        <div class="prep-siatka" id="prepSiatka"></div>
+        <h2 class="odstep">Więcej preparatów</h2>
+        <form class="pole-szukania" id="wiecejForm"><input type="search" id="wiecejQ" placeholder="Np. gruźlica, glejak, śledziona" aria-label="Szukaj preparatów" /><button type="submit" class="btn active">Szukaj zdjęć</button></form>
+        <div class="filters" id="wiecejTematy"></div><p class="zrodlo" id="wiecejStan" aria-live="polite">Wybierz tkankę. Zdjęcia pobierają się z Wikimedia Commons.</p>
+        <div class="prep-siatka" id="wiecejSiatka"></div><button type="button" class="btn" id="wiecejDalej" style="margin-top:12px" hidden>Pokaż więcej</button>
+        <h3 class="odstep">Wirtualne mikroskopy uczelni</h3><div class="cards-grid" id="prepLinki"></div>
+        <h2 class="odstep">Barwienia i ich chemia</h2>
+        <div id="barwTabela" class="barw-siatka"></div>
+        <h2 class="odstep">Chemia leków i organizmu</h2>
+        <div class="filters"><select id="chemFiltr" class="pole waskie" aria-label="Wybierz związek"></select></div>
+        <div class="chem-grid">
+          <div class="panel" id="chemOpis"></div>
+          <div class="panel"><div class="panel-head"><span>WZÓR STRUKTURALNY</span></div><div id="chemWzor"></div></div>
+          <div class="panel"><div class="panel-head"><span>MODEL 3D</span></div><div id="chemScena"></div><p class="zrodlo legenda"><i style="background:#7d8ba0"></i>C <i style="background:#f2f6fb"></i>H <i style="background:#f04848"></i>O <i style="background:#4a86ff"></i>N <i style="background:#f3cc3c"></i>S <i style="background:#3fd07f"></i>Cl</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESY -->
+    <section id="procesy" data-widok="procesy" class="section"><div class="container">
+      <div class="section-head"><div><h2>Procesy w organizmie</h2><p>Przesuwaj suwak, zatrzymuj i klikaj etapy.</p></div></div>
+      <div class="filters" id="procTryb"></div>
+      <div id="proc-krew"><div class="filters"><button type="button" class="chip active" data-krew="dor">Po urodzeniu</button><button type="button" class="chip" data-krew="plod">Krążenie płodowe</button></div>
+        <div class="proc-siatka"><div class="panel"><canvas id="krewCanvas" class="krew" aria-label="Animacja przepływu krwi przez serce, płuca i ciało"></canvas><p class="zrodlo legenda"><i style="background:#eb3e3a"></i>krew natlenowana <i style="background:#4a7eeb"></i>odtlenowana <i style="background:#10b981"></i>zastawka otwarta</p><p id="krewFaza" class="faza"></p>
+          <div class="filters"><button type="button" class="btn active" id="krewStop">Zatrzymaj</button><button type="button" class="btn" id="krewKlatka">Następna faza</button><button type="button" class="btn" id="krew3d">Naczynia w 3D</button></div>
+          <label class="suwak-l">Tętno: <span id="krewHrT">72/min</span><input type="range" class="suwak" id="krewHr" min="35" max="180" value="72" /></label></div>
+          <div class="panel"><h3>Droga krwi</h3><p class="zrodlo">Kliknij etap, żeby go podświetlić.</p><ol class="kroki-krew" id="krewKroki"></ol></div></div></div>
+      <div id="proc-cykl" hidden><label class="suwak-l"><span id="cyklDzienT"></span><input type="range" class="suwak" id="cyklDzien" min="1" max="28" value="1" aria-label="Dzień cyklu" /></label><div class="proc-siatka"><div class="panel"><div id="cyklWykres"></div><div id="cyklObraz"></div></div><div class="panel" id="cyklOpis"></div></div><p class="zrodlo">Pokazany jest cykl 28-dniowy. Prawidłowy trwa zwykle 24–38 dni, zmienia się głównie długość fazy folikularnej.</p></div>
+      <div id="proc-ciaza" hidden><label class="suwak-l"><span id="ciazaTydzT"></span><input type="range" class="suwak" id="ciazaTydz" min="2" max="40" value="12" aria-label="Tydzień ciąży" /></label><div class="proc-siatka rowne"><div class="panel" id="ciazaObraz"></div><div class="panel"><div id="ciazaOpis"></div><div class="filters" style="margin-top:16px"><button type="button" class="btn" id="ciaza3d">Macica w 3D</button><button type="button" class="btn" id="ciazaNot">Kalendarz badań do notatek</button></div></div></div></div>
+      <div id="proc-nefron" hidden><div class="proc-siatka"><div class="panel" id="nefronObraz"></div><div class="panel" id="nefronOpis"></div></div></div>
+      <div id="proc-nerw" hidden><label class="suwak-l">Czas<input type="range" class="suwak" id="nerwCzas" min="0" max="100" value="0" aria-label="Czas potencjału" /></label><div class="proc-siatka"><div class="panel" id="nerwObraz"></div><div class="panel"><div id="nerwOpis"></div><button type="button" class="btn active" id="nerwStart">Odtwórz impuls</button></div></div></div>
+    </div></section>
+
+    <!-- PIERWIASTKI -->
+    <section id="pierwiastki" data-widok="pierwiastki" class="section"><div class="container">
+      <div class="section-head"><div><h2>Pierwiastki w medycynie</h2><p>Kliknij symbol: budowa atomu, rola w organizmie, norma, niedobór i zatrucie.</p></div></div>
+      <div class="filters" id="pierwFiltr"></div><div class="tabela-przewin"><div class="pierw-tab" id="pierwTab"></div></div><div class="panel" id="pierwOpis" style="margin-top:16px" aria-live="polite"></div>
+      <p class="zrodlo">Normy zależą od laboratorium. Porównuj z zakresem na wydruku.</p>
+    </div></section>
+
+    <!-- SPECJALIZACJE -->
+    <section id="specjalizacje" data-widok="specjalizacje" class="section"><div class="container">
+      <div id="specPasek"><div class="section-head"><div><h2>Specjalizacje lekarskie</h2><p><span id="specIle"></span> specjalizacji z wykazu Ministra Zdrowia. Wejdź w jedną i odhaczaj, co już umiesz.</p></div></div>
+      <input type="search" id="specSzukaj" class="pole" placeholder="Szukaj: chirurg, laparoskop, padaczka…" aria-label="Szukaj specjalizacji" /><div class="filters" id="specFiltr" style="margin-top:12px"></div></div>
+      <div class="cards-grid" id="specLista"></div><div id="specStrona" hidden></div>
+      <div class="section-head odstep"><div><h2>Podstawowe narzędzia</h2><p>Uproszczone rysunki do nauki nazw i zastosowań.</p></div><button type="button" class="btn active" id="narzStart">Rozpoznaj narzędzie</button></div>
+      <div class="panel prep-szczegol" id="narzQuiz" hidden></div><div class="prep-siatka" id="narzSiatka"></div>
+    </div></section>
+
+    <!-- LABORATORIUM -->
+    <section id="laboratorium" data-widok="laboratorium" class="section"><div class="container">
+      <div class="section-head"><div><h2>Wirtualne laboratorium</h2><p>Mieszaj, sprawdzaj i zaczynaj od nowa, ile razy chcesz.</p></div></div>
+      <div class="filters" id="labTryb"></div>
+      <div id="lab-prob" class="lab-siatka"><div class="panel"><h3>Próbki</h3><div class="filters" id="probProbki"></div><h3>Odczynniki</h3><div class="filters" id="probOdcz"></div></div>
+        <div class="panel lab-srodek"><div id="probObraz"></div><div class="filters"><button type="button" class="btn" id="probMiesz">Wymieszaj</button><button type="button" class="btn" id="probGrzej">Ogrzej</button><button type="button" class="btn" id="probCzekaj">Odczekaj 10 minut w 37 °C</button></div></div>
+        <div class="panel"><div id="probOpis" aria-live="polite"></div><div class="filters" style="margin-top:14px"><button type="button" class="btn active" id="probReset">Od nowa</button><button type="button" class="btn" id="probWyplucz">Wypłucz probówkę</button><button type="button" class="btn" id="probZagadka">Nieznana próbka</button><button type="button" class="btn" id="probNot">Do notatek</button></div></div></div>
+      <div id="lab-krwi" hidden><div class="panel"><div id="krwiPlytka" class="plytka"></div><div id="krwiOpis" aria-live="polite"></div><div class="filters" style="margin-top:14px"><button type="button" class="btn active" id="krwiNowy">Nowy pacjent</button><button type="button" class="btn" id="krwiReset">Od nowa</button></div></div></div>
+      <div id="lab-gram" class="proc-siatka rowne" hidden><div class="panel" id="gramObraz"></div><div class="panel"><select id="gramBakt" class="pole" aria-label="Bakteria"></select><h3>Odczynniki</h3><p class="zrodlo">Użyj ich we właściwej kolejności.</p><div class="filters" id="gramKroki"></div><div id="gramOpis" aria-live="polite"></div><button type="button" class="btn active" id="gramReset">Od nowa</button></div></div>
+      <div id="lab-osmo" class="proc-siatka rowne" hidden><div class="panel" id="osmoObraz"></div><div class="panel"><label class="suwak-l"><span id="osmoT"></span><input type="range" class="suwak" id="osmoNacl" min="0.1" max="3" step="0.05" value="0.9" aria-label="Stężenie NaCl" /></label><div id="osmoOpis" aria-live="polite"></div><button type="button" class="btn active" id="osmoReset">Od nowa</button></div></div>
+      <div id="lab-gaz" hidden><div class="panel"><label class="suwak-l">pCO₂: <span id="gazCo2T"></span><input type="range" class="suwak" id="gazCo2" min="15" max="100" value="40" /></label><label class="suwak-l">HCO₃⁻: <span id="gazHco3T"></span><input type="range" class="suwak" id="gazHco3" min="4" max="48" value="24" /></label><div id="gazOpis" aria-live="polite"></div><div class="filters"><button type="button" class="btn active" id="gazReset">Od nowa</button><button type="button" class="btn" data-gaz="20,7">Kwasica ketonowa</button><button type="button" class="btn" data-gaz="78,27">Zatrucie opioidami</button><button type="button" class="btn" data-gaz="48,38">Uporczywe wymioty</button><button type="button" class="btn" data-gaz="24,22">Napad paniki</button></div></div></div>
+    </div></section>
+
+    <!-- KSIĄŻKI -->
+    <section id="ksiazki" data-widok="ksiazki" class="section"><div class="container">
+      <div class="section-head"><div><h2>Książki i PDF</h2><p>Czytaj na stronie własne pliki, stare atlasy i nowe rozdziały medyczne.</p></div><label class="btn active">Wczytaj swój PDF<input type="file" id="ksPlik" accept="application/pdf" multiple class="ukryty-plik" /></label></div>
+      <div class="panel" id="ksCzytnik" hidden><div class="panel-head"><b id="ksTytul"></b><button type="button" class="btn" id="ksZamknij">Zamknij</button></div>
+        <div id="ksPdf"><div class="filters"><button type="button" class="btn" id="ksPop">Poprzednia</button><input type="number" id="ksStr" class="pole nr" min="1" aria-label="Strona" /><span id="ksIle" class="zrodlo"></span><button type="button" class="btn" id="ksNast">Następna</button><button type="button" class="btn" id="ksMniej" aria-label="Pomniejsz">−</button><button type="button" class="btn" id="ksWiecej" aria-label="Powiększ">+</button><button type="button" class="btn" id="ksNotatka">Strona do notatek</button><form id="ksZnajdz" class="filters" style="margin:0"><input type="search" id="ksHaslo" class="pole" placeholder="Szukaj w pliku" aria-label="Szukaj w pliku" /><button type="submit" class="btn">Znajdź</button></form></div><div id="ksKartka" class="kartka"></div></div><div id="ksRamka" hidden></div></div>
+      <h3>Moje pliki</h3><div id="ksMoje"></div><p class="zrodlo">Pliki zostają w tej przeglądarce i nigdzie się nie wysyłają. Strona pamięta, gdzie skończono czytać.</p>
+      <h3 class="odstep">Klasyczne atlasy i podręczniki</h3>
+      <form class="pole-szukania" id="ksArch"><input type="search" id="ksArchQ" placeholder="Szukaj w Internet Archive: serce, położnictwo…" aria-label="Szukaj starych książek" /><button type="submit" class="btn active">Szukaj książek</button><button type="button" class="btn" id="ksArchReset">Polecane</button></form><p class="zrodlo" id="ksArchStan" aria-live="polite"></p><div class="prep-siatka" id="ksPolka"></div>
+      <p class="zrodlo">Te książki mają około stu lat. Rysunki anatomiczne są nadal świetne, ale leczenie i dawki są nieaktualne.</p>
+      <h3 class="odstep">Aktualne rozdziały medyczne</h3>
+      <form class="pole-szukania" id="ksNcbiF"><input type="search" id="ksNcbiQ" placeholder="Np. zapalenie trzustki, heart failure" aria-label="Szukaj rozdziałów" /><button type="submit" class="btn active">Szukaj rozdziałów</button></form><p class="zrodlo" id="ksNcbiStan" aria-live="polite"></p><div class="lista-k" id="ksNcbi"></div>
+      <h3 class="odstep">Więcej książek w sieci</h3><div class="cards-grid" id="ksLinki"></div>
+    </div></section>
+
+    <!-- CHOROBY / PATOLOGIA -->
+    <section id="choroby" data-widok="choroby" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Encyklopedia chorób</h2>
+            <p>Kliknij kartę, aby otworzyć patofizjologię, diagnostykę, czerwone flagi i farmakoterapię.</p>
+          </div>
+          <div class="filters" id="diseaseFilters">
+            <button type="button" class="chip active" data-sys="all">Wszystkie</button>
+            <button type="button" class="btn" id="audienceToggle">Tryb: Student (szczegóły)</button>
+          </div>
+        </div>
+        <div class="pole-szukania">
+          <input type="search" id="encSearch" placeholder="Nazwa, objaw, lek lub kod ICD-10" aria-label="Szukaj w encyklopedii" />
+          <button type="button" class="btn active" id="wikiBtn">Szukaj w sieci</button>
+          <span id="diseaseCount" class="zrodlo"></span>
+        </div>
+        <div class="cards-grid wiki" id="wikiResults" aria-live="polite"></div>
+        <div class="cards-grid" id="diseasesGrid"></div>
+      </div>
+    </section>
+
+    <!-- FARMAKOLOGIA -->
+    <section id="farmakologia" data-widok="leki" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Farmakologia i mechanizmy działania (MOA)</h2>
+            <p>Grupy leków, receptory docelowe, farmakokinetyka, przeciwwskazania i powiązania z chorobami.</p>
+          </div>
+          <div class="filters" id="drugFilters">
+            <button type="button" class="chip active" data-drug-class="all">Wszystkie</button>
+          </div>
+        </div>
+        <div class="pole-szukania"><input type="search" id="drugSearch" placeholder="Nazwa leku, mechanizm, wskazanie" aria-label="Szukaj leku" /></div>
+        <div class="cards-grid" id="drugsGrid"></div>
+      </div>
+    </section>
+
+    <!-- EKG I RTG -->
+    <section id="obrazowanie" data-widok="obrazowanie" class="section">
+      <div class="container">
+        <div class="section-head"><div><h2>Trening opisywania EKG</h2><p>Idź po kolei: rytm, częstość, załamki P, QRS, rozpoznanie.</p></div><select id="ekgAtlas" class="pole waskie" aria-label="Atlas zapisów EKG"></select></div>
+        <div class="panel"><p class="sytuacja" id="ekgSyt"></p><div class="ekg-przewin"><canvas id="ekg12" role="img" aria-label="Zapis EKG z 12 odprowadzeń"></canvas></div>
+          <div id="ekgPytania" class="ekg-pytania"></div><div class="filters" style="margin:0"><button type="button" class="btn active" id="ekgSprawdz">Sprawdź opis</button><button type="button" class="btn" id="ekgPomin">Inny zapis</button></div><div id="ekgWynik" class="wynik" aria-live="polite"></div></div>
+        <div class="section-head odstep"><div><h2>Trening opisywania RTG i TK</h2><p>Najpierw przejdź listę kontrolną, dopiero potem wybierz rozpoznanie.</p></div><button type="button" class="btn" id="rtgPomin">Inne zdjęcie</button></div>
+        <div class="panel rtg-grid"><div><div class="rtg-ramka"><div id="rtgFoto"></div></div><div class="filters" style="margin:12px 0 0"><label class="suwak">Jasność <input type="range" id="rtgJas" min="40" max="220" value="100" /></label><label class="suwak">Kontrast <input type="range" id="rtgKon" min="50" max="260" value="100" /></label><label class="ptaszek"><input type="checkbox" id="rtgInv" /> Negatyw</label></div></div>
+          <div><p id="rtgSyt"></p><h4>Lista kontrolna</h4><div id="rtgLista" class="lista-k"></div><h4>Rozpoznanie</h4><div id="rtgOpcje" class="quiz-options jedna"></div><div id="rtgWynik" class="wynik" aria-live="polite"></div></div></div>
+      </div>
+    </section>
+
+    <!-- WIRTUALNY PACJENT -->
+    <section id="pacjent" data-widok="pacjent" class="section">
+      <div class="container">
+        <div class="section-head"><div><h2>Wirtualny pacjent</h2><p>Czas płynie z każdym pytaniem i badaniem. Zlecaj to, co zmieni Twoją decyzję.</p></div></div>
+        <div class="panel dyzur" id="pacDyzur"><div><h3>Dyżur bez końca</h3><p id="pacStan"></p></div><div class="filters" style="margin:0"><button type="button" class="btn active" id="pacStart">Przyjmij pacjenta</button><button type="button" class="btn" id="pacZeruj">Zacznij od nowa</button></div></div>
+        <div class="cards-grid" id="pacLista"></div><div id="pacGra" hidden></div>
+      </div>
+    </section>
+
+    <!-- ARTYKUŁY NA BIEŻĄCO -->
+    <section id="artykuly" data-widok="artykuly" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Artykuły naukowe na bieżąco</h2>
+            <p>PubMed, polskie czasopisma, preprinty, badania kliniczne, OpenAlex, Crossref i DOAJ. Wpisz temat po polsku lub angielsku.</p>
+          </div>
+        </div>
+        <div class="filters" id="artTopics"></div>
+        <form class="pole-szukania" id="artForm">
+          <input type="search" id="artQuery" placeholder="Np. łuszczyca, atopic dermatitis, sepsa" aria-label="Temat artykułów" required />
+          <button type="submit" class="btn active">Szukaj</button>
+          <select id="artSource" aria-label="Źródło"><option value="MED">PubMed / MEDLINE</option><option value="POL">Artykuły po polsku</option><option value="PPR">Preprinty</option><option value="CT">Badania kliniczne</option><option value="OA">OpenAlex</option><option value="CR">Crossref</option><option value="DOAJ">DOAJ: otwarte czasopisma</option></select>
+          <select id="artType" aria-label="Typ publikacji"><option value="">Każdy typ</option><option value="review">Przeglądy</option><option value="meta">Metaanalizy</option><option value="rct">Badania RCT</option><option value="guide">Wytyczne</option><option value="case">Opisy przypadków</option></select>
+          <select id="artSort" aria-label="Kolejność"><option value="date">Najnowsze</option><option value="cited">Najczęściej cytowane</option><option value="rel">Najtrafniejsze</option></select>
+          <label class="ptaszek"><input type="checkbox" id="artOpen" /> Pełny tekst za darmo</label>
+        </form>
+        <p class="zrodlo" id="artTranslate"></p>
+        <p class="zrodlo" id="artStatus" aria-live="polite"></p>
+        <div class="filters"><span class="zrodlo">Ten sam temat w:</span><span id="extLinks" class="filters" style="margin:0"></span></div>
+        <div id="artList" class="art-list"></div>
+        <button type="button" class="btn" id="artMore" hidden>Pokaż więcej</button>
+      </div>
+    </section>
+
+    <!-- NOTATNIK -->
+    <section id="notatki" data-widok="notatki" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Notatnik</h2>
+            <p>Zapisuje się sam w tej przeglądarce. Pobierz kopię, żeby przenieść notatki na inny komputer.</p>
+          </div>
+          <div class="filters">
+            <button type="button" class="btn active" id="noteNew">Nowa notatka</button>
+            <button type="button" class="btn" id="notePrintAll">Drukuj wszystkie</button>
+            <button type="button" class="btn" id="noteMd">Pobierz notatki</button>
+            <button type="button" class="btn" id="backupBtn">Kopia całości</button>
+            <label class="btn">Wczytaj kopię<input type="file" id="restoreFile" accept=".json" class="ukryty-plik" /></label>
+          </div>
+        </div>
+        <div class="notes-grid">
+          <div class="panel">
+            <input type="search" id="noteSearch" class="pole" placeholder="Szukaj w notatkach" aria-label="Szukaj w notatkach" />
+            <div id="noteList" class="note-list"></div>
+          </div>
+          <div class="panel note-editor" id="noteEditor">
+            <input id="noteTitle" class="pole tytul" placeholder="Tytuł" aria-label="Tytuł notatki" />
+            <input id="noteTag" class="pole" placeholder="Temat, np. dermatologia" aria-label="Temat notatki" />
+            <textarea id="noteText" class="pole" rows="13" placeholder="Treść notatki" aria-label="Treść notatki"></textarea>
+            <div class="filters" style="margin:12px 0 0">
+              <button type="button" class="btn" id="noteToCard">Zaznaczenie → fiszka</button>
+              <button type="button" class="btn" id="notePrint">Drukuj</button>
+              <button type="button" class="btn" id="noteDel">Usuń</button>
+              <button type="button" class="btn" id="noteUndo" hidden>Cofnij usunięcie</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FISZKI -->
+    <section id="fiszki" data-widok="notatki" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Ważne pojęcia: fiszki</h2>
+            <p>To, co umiesz, wraca coraz rzadziej: po 1, 3, 7, 14 i 30 dniach.</p>
+          </div>
+          <select id="cardCat" class="pole waskie" aria-label="Dziedzina fiszek"></select>
+        </div>
+        <div class="notes-grid odwrotnie">
+          <div class="panel">
+            <div class="panel-head"><span id="cardCount"></span></div>
+            <div id="cardFace" class="card-face" aria-live="polite"></div>
+            <div class="filters srodek"><button type="button" class="btn active" id="cardShow">Pokaż odpowiedź</button></div>
+            <div class="filters srodek" id="cardRate" hidden>
+              <button type="button" class="btn" data-rate="nie">Nie wiem</button>
+              <button type="button" class="btn active" data-rate="tak">Wiem</button>
+              <button type="button" class="btn" data-rate="latwe">Łatwe</button>
+            </div>
+          </div>
+          <form class="panel calc-card" id="cardForm">
+            <h3>Dodaj własną fiszkę</h3>
+            <label>Dziedzina <input id="cardNewCat" placeholder="Np. Dermatologia" /></label>
+            <label>Pytanie lub pojęcie <input id="cardFront" required /></label>
+            <label>Odpowiedź <input id="cardBack" required /></label>
+            <button type="submit" class="btn active">Dodaj fiszkę</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- LABORATORIUM & KALKULATORY (W TYM COCKCROFT-GAULT) -->
+    <section id="lab" data-widok="lab" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Symulator laboratoryjny i kalkulatory kliniczne</h2>
+            <p>Profile chorobowe, zapis sesji w przeglądarce oraz eksport raportu JSON.</p>
+          </div>
+          <div class="filters">
+            <button type="button" class="chip active" data-preset="baseline">Referencyjny</button>
+            <button type="button" class="chip" data-preset="acs">Zawał / ACS</button>
+            <button type="button" class="chip" data-preset="hypothyroid">Niedoczynność</button>
+            <button type="button" class="chip" data-preset="ckd">PChN</button>
+            <button type="button" class="btn" id="exportReportBtn">Eksport JSON</button>
+          </div>
+        </div>
+
+        <div class="lab-grid" id="labGrid"></div>
+
+        <div class="calc-grid" style="margin-top: 24px;">
+          <form class="panel calc-card" id="crclForm">
+            <h3>Klirens kreatyniny (Cockcroft-Gault)</h3>
+            <label>Wiek (lata) <input type="number" id="cgAge" value="58" min="18" max="110" required /></label>
+            <label>Masa ciała (kg) <input type="number" id="cgWeight" value="80" min="35" max="250" step="0.5" required /></label>
+            <label>Kreatynina w surowicy (mg/dL) <input type="number" id="cgScr" value="1.3" min="0.2" max="15" step="0.1" required /></label>
+            <label>Płeć
+              <select id="cgSex">
+                <option value="m">Mężczyzna (× 1.0)</option>
+                <option value="f">Kobieta (× 0.85)</option>
+              </select>
+            </label>
+            <button type="submit" class="btn active">Oblicz CrCl</button>
+            <div class="calc-result" id="crclResult">CrCl: 70.1 mL/min · Zwykle bez korekty</div>
+          </form>
+
+          <form class="panel calc-card" id="bmiForm">
+            <h3>BMI i zapotrzebowanie na płyny</h3>
+            <label>Wzrost (cm) <input type="number" id="heightCm" value="175" min="100" max="240" step="0.1" required /></label>
+            <label>Masa ciała (kg) <input type="number" id="weightKg" value="70" min="30" max="250" step="0.1" required /></label>
+            <button type="submit" class="btn active">Przelicz</button>
+            <div class="calc-result" id="bmiResult">BMI: 22.9 — Norma · Woda: 2.45 L/d</div>
+            <div class="bmi-bar"><span id="bmiMarker" style="left: 31.6%;"></span></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ / AKTYWNE PRZYPOMINANIE -->
+    <section id="lek" data-widok="lek" class="section">
+      <div class="container">
+        <div class="section-head"><div><h2>Przygotowanie do LEK</h2><p>Prawdziwy egzamin: 200 pytań, 4 godziny, próg 56%.</p></div><p class="zrodlo" id="lekIle"></p></div>
+        <div class="panel quiz-panel">
+          <div id="lekUstaw">
+            <div class="pole-szukania"><select id="lekZrodlo" aria-label="Źródło pytań"><option value="nova">Pytania NovaMed z wyjaśnieniami</option><option value="cem">Oficjalna baza CEM</option><option value="all">Wszystkie razem</option></select><select id="lekDzial" aria-label="Dziedzina"></select><select id="lekIlePyt" aria-label="Liczba pytań w egzaminie"><option value="20">Egzamin: 20 pytań</option><option value="50">Egzamin: 50 pytań</option><option value="100">Egzamin: 100 pytań</option><option value="200">Egzamin: 200 pytań</option></select></div>
+            <p class="zrodlo" id="lekInfo"></p>
+            <div class="lek-tryby" id="lekTryby"><button type="button" class="panel info-card" data-t="nauka"><b>Nauka</b><span>Odpowiedź i wyjaśnienie od razu. Najpierw nowe pytania.</span></button><button type="button" class="panel info-card" data-t="bledy"><b>Powtórka błędów</b><span>Tylko pytania, na które ostatnio odpowiedziałeś źle.</span></button><button type="button" class="panel info-card" data-t="egzamin"><b>Egzamin próbny</b><span>72 sekundy na pytanie i proporcje dziedzin jak na LEK.</span></button></div>
+          </div>
+          <div id="lekEkran" hidden></div>
+        </div>
+        <h3 class="odstep">Oficjalna baza pytań CEM</h3>
+        <div class="panel">
+          <ol class="kroki"><li>Pobierz pliki PDF z tabeli poniżej (strona Centrum Egzaminów Medycznych).</li><li>Wczytaj je tutaj, możesz zaznaczyć wszystkie naraz. Pytania zmienią się w interaktywny test.</li><li>CEM nie daje klucza w tych plikach. Wklej odpowiedzi albo zaznaczaj je podczas nauki, strona je zapamięta.</li></ol>
+          <div class="filters"><label class="btn active">Wczytaj pliki PDF<input type="file" id="lekPliki" accept="application/pdf" multiple class="ukryty-plik" /></label><a class="btn" href="https://cem.edu.pl/pytcem/baza_lek.php" target="_blank" rel="noopener">Strona bazy CEM ↗</a><a class="btn" href="https://cem.edu.pl/lek_testy.php" target="_blank" rel="noopener">Archiwalne egzaminy z odpowiedziami ↗</a><button type="button" class="btn" id="lekEksport">Zapisz bazę dla wszystkich</button><span class="zrodlo" id="lekStan" aria-live="polite"></span></div>
+          <div class="tabela-przewin"><table class="tabela"><thead><tr><th>Dziedzina</th><th>Na egzaminie</th><th>Masz pytań</th><th>CEM: klucz</th><th>Opanowane</th><th>Pliki CEM</th></tr></thead><tbody id="lekTabela"></tbody></table></div>
+          <details class="klucz"><summary>Wklej klucz odpowiedzi</summary><div class="pole-szukania" style="margin-top:12px"><select id="lekKluczDzial" aria-label="Dziedzina klucza"></select><input type="search" id="lekKluczTxt" placeholder="Np. 1 B, 2 A, 4 D" aria-label="Klucz odpowiedzi" /><button type="button" class="btn" id="lekKluczBtn">Zapisz klucz</button></div></details>
+          <p class="zrodlo">CEM zaznacza, że treść starszych pytań może nie odpowiadać aktualnej wiedzy medycznej.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <strong>Zastrzeżenie edukacyjne:</strong> NovaMed Precision jest narzędziem dydaktycznym dla studentów i pasjonatów medycyny.
+      Uproszczone modele 3D, opisy chorób, dawkowanie i progi laboratoryjne nie zastępują podręczników, ChPL ani decyzji lekarskiej.
+      <p>Całe ciało: <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> na bazie BodyParts3D, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl" target="_blank" rel="noopener">CC BY-SA 4.0</a>, siatki uproszczone i opisane po polsku. Narządy z bliska: HuBMAP Human Reference Atlas, <a href="https://humanatlas.io" target="_blank" rel="noopener">humanatlas.io</a>, licencja <a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a>, siatki uproszczone i podpisane po polsku. Publikacje: Europe PMC, ClinicalTrials.gov. Hasła: Wikipedia, CC BY-SA. Zdjęcia: Wikimedia Commons, autor i licencja przy każdym zdjęciu. Miednica i narządy kobiece: HuBMAP (Visible Human Female), CC BY 4.0. Kobieta i dziecko w atlasie całego ciała to przeliczone proporcje modelu Z-Anatomy. Książki: Internet Archive, NCBI Bookshelf. Pytania CEM: Centrum Egzaminów Medycznych.</p>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Zamknij">×</button>
+      <span class="organ-tag" id="modalCat"></span>
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div id="modalSections"></div>
+      <div id="modalActions" class="filters modal-actions"></div>
+    </div>
+  </div>
+  <div id="wydruk" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

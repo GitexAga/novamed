@@ -1,0 +1,32 @@
+NOVAMED: jak uruchomić i rozbudowywać
+
+Rozpakuj cały folder i otwórz bio.html. Internet jest potrzebny do artykułów, zdjęć preparatów i RTG, Wikipedii i czcionek.
+
+PYTANIA LEK DLA WSZYSTKICH STUDENTÓW
+  1. W zakładce LEK pobierz pliki PDF ze strony CEM i wczytaj je przyciskiem "Wczytaj pliki PDF".
+  2. Kliknij "Zapisz bazę dla wszystkich". Pobierze się plik lek_baza.js.
+  3. Podmień nim plik dane/lek_baza.js. Od tej pory każdy, kto otworzy stronę, ma te pytania od razu.
+
+CO GDZIE ZMIENIAĆ
+  dane/pathology.js      choroby            dane/pharmacology.js  leki
+  dane/egzamin.js        pytania i fiszki (pierwsza odpowiedź jest poprawna, strona sama je miesza)
+  dane/pacjenci.js       wirtualni pacjenci dane/obrazowanie.js   RTG, TK i opisy EKG
+  dane/preparaty.js      preparaty          dane/chemia.js        związki chemiczne
+  dane/opisy_ciala.js    opisy kliniczne struktur w atlasie całego ciała
+  dane/pacjenci2.js      kolejni pacjenci na dyżur (imię, wiek i parametry losują się)
+  dane/specjalizacje.js  77 specjalizacji   dane/praktyka.js      procedury i rysunki narzędzi
+  dane/pierwiastki.js    pierwiastki        dane/ksiazki.js       lista książek
+  js/procesy.js          krew, cykl, ciąża  js/laboratorium.js    doświadczenia
+  js/sylwetki.js         proporcje kobiety i dziecka
+  dane/cialo/            modele 3D warstw ciała (nie edytuj ręcznie)
+  labo.css               wygląd
+
+LICENCJE (podpisy w stopce muszą zostać)
+  Całe ciało (dane/cialo): Z-Anatomy na bazie BodyParts3D, CC BY-SA 4.0. Zmienione modele udostępniaj na tej samej licencji.
+  Przed użyciem komercyjnym sprawdź warunki na z-anatomy.com.
+  Skóra, miednica i narządy kobiece (dane/cialo/kobieta.js): HuBMAP, CC BY 4.0.
+  Narządy z bliska (dane/modele3d.js): HuBMAP Human Reference Atlas, CC BY 4.0.
+  Zdjęcia: Wikimedia Commons, licencja przy każdym zdjęciu. Pytania CEM: Centrum Egzaminów Medycznych.
+  three.js: MIT, pdf.js: Apache 2.0.
+
+Notatki, wyniki i wczytane pytania są zapisane tylko w przeglądarce użytkownika.

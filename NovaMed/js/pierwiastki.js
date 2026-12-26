@@ -1,0 +1,28 @@
+/* UKŁAD OKRESOWY W MEDYCYNIE: budowa atomu liczona z reguły Klechkowskiego i znanych wyjątków */
+(() => {
+  const KOL = [["1s", 2], ["2s", 2], ["2p", 6], ["3s", 2], ["3p", 6], ["4s", 2], ["3d", 10], ["4p", 6], ["5s", 2], ["4d", 10], ["5p", 6], ["6s", 2], ["4f", 14], ["5d", 10], ["6p", 6], ["7s", 2], ["5f", 14], ["6d", 10], ["7p", 6]];
+  const WYJ = { Cr: { "4s": 1, "3d": 5 }, Cu: { "4s": 1, "3d": 10 }, Nb: { "5s": 1, "4d": 4 }, Mo: { "5s": 1, "4d": 5 }, Ru: { "5s": 1, "4d": 7 }, Rh: { "5s": 1, "4d": 8 }, Pd: { "5s": 0, "4d": 10 }, Ag: { "5s": 1, "4d": 10 }, La: { "4f": 0, "5d": 1 }, Ce: { "4f": 1, "5d": 1 }, Gd: { "4f": 7, "5d": 1 }, Pt: { "6s": 1, "5d": 9 }, Au: { "6s": 1, "5d": 10 }, Ac: { "5f": 0, "6d": 1 }, Th: { "5f": 0, "6d": 2 }, Pa: { "5f": 2, "6d": 1 }, U: { "5f": 3, "6d": 1 }, Np: { "5f": 4, "6d": 1 }, Cm: { "5f": 7, "6d": 1 }, Lr: { "6d": 0, "7p": 1 } };
+  const GAZY = [[86, "Rn"], [54, "Xe"], [36, "Kr"], [18, "Ar"], [10, "Ne"], [2, "He"]], gora = (n) => [...String(n)].map((c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join("");
+  const konf = (z) => { let n = z; const k = {}; for (const [o, m] of KOL) { if (n <= 0) break; k[o] = Math.min(m, n); n -= m; } return Object.assign(k, WYJ[pierwiastki[z - 1][0]]); };
+  const poz = (z) => { if (z >= 57 && z <= 71) return [z - 57 + 3, 9]; if (z >= 89 && z <= 103) return [z - 89 + 3, 10]; const g = [0, 2, 10, 18, 36, 54, 86], o = g.filter((x) => x < z).length, i = z - g[o - 1]; return [o === 1 ? (i === 1 ? 1 : 18) : o <= 3 ? (i <= 2 ? i : i + 10) : o <= 5 ? i : i <= 2 ? i : i - 14, o]; };
+  let filtr = "", wyb = null;
+  function tablica() {
+    $("pierwTab").innerHTML = pierwiastki.map(([s, n], i) => { const z = i + 1, [g, o] = poz(z), m = medPierw[s], przyg = filtr && m?.[0] !== filtr; return `<button type="button" class="pierw${wyb === z ? " active" : ""}${przyg ? " przyg" : ""}" style="grid-column:${g};grid-row:${o};${m ? `--k:${RODZAJE_P[m[0]][1]}` : ""}" data-z="${z}" aria-label="${n}"><small>${z}</small><b>${s}</b></button>`; }).join("");
+  }
+  $("pierwFiltr").innerHTML = `<button type="button" class="chip active" data-pf="">Wszystkie</button>` + Object.entries(RODZAJE_P).map(([k, [n, c]]) => `<button type="button" class="chip" data-pf="${k}"><i class="kropka" style="background:${c}"></i>${n}</button>`).join("");
+  $("pierwFiltr").addEventListener("click", (e) => { const b = e.target.closest("[data-pf]"); if (!b) return; filtr = b.dataset.pf; $("pierwFiltr").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b)); tablica(); });
+  window.pokazPierwiastek = (z) => {
+    wyb = z; tablica(); const [s, n, masa] = pierwiastki[z - 1], k = konf(z), m = medPierw[s], pow = [];
+    Object.entries(k).forEach(([o, e]) => { pow[o[0] - 1] = (pow[o[0] - 1] || 0) + e; });
+    const krok = 128 / (pow.length + 1), atom = pow.map((e, i) => { const r = 24 + krok * (i + .75); return `<circle cx="160" cy="160" r="${r}" fill="none" stroke="#22324d" stroke-width="1.5"/><g class="orbita" style="animation-duration:${14 + i * 7}s">${Array.from({ length: e }, (_, j) => `<circle cx="${160 + r * Math.cos((j / e) * 6.2832)}" cy="${160 + r * Math.sin((j / e) * 6.2832)}" r="3.6" fill="#00d4ff"/>`).join("")}</g>`; }).join("");
+    const gaz = GAZY.find(([x]) => x < z), wewn = gaz ? konf(gaz[0]) : {}, zap = (gaz ? `[${gaz[1]}] ` : "") + Object.entries(k).filter(([o, e]) => e && !(o in wewn)).sort((a, b) => a[0][0] - b[0][0] || "spdf".indexOf(a[0][1]) - "spdf".indexOf(b[0][1])).map(([o, e]) => o + gora(e)).join(" ");
+    const pole = (t, v) => (v ? `<h4>${t}</h4><p>${v}</p>` : ""), nz = /\[/.test(masa) ? masa + " (najtrwalszy izotop)" : masa + " u";
+    $("pierwOpis").innerHTML = `<div class="pierw-karta"><div><svg viewBox="0 0 320 320" role="img" aria-label="Powłoki elektronowe: ${pow.join(", ")}"><circle cx="160" cy="160" r="23" fill="${m ? RODZAJE_P[m[0]][1] : "#8fa3bf"}"/><text x="160" y="167" text-anchor="middle" font-size="19" font-weight="700" fill="#070b14">${s}</text>${atom}</svg><p class="zrodlo">Model Bohra: ${pow.join(" · ")} elektronów na powłokach</p></div><div><div class="organ-tag">${m ? RODZAJE_P[m[0]][0].toUpperCase() : "BEZ ZNACZENIA KLINICZNEGO"}</div><h3>${n}</h3><div class="chem-dane"><span>Liczba atomowa<b>${z}</b></span><span>Masa atomowa<b>${nz}</b></span><span>Konfiguracja<b>${zap}</b></span></div>
+      ${m ? pole("Gdzie występuje", m[1]) + pole("Rola biologiczna", m[2]) + pole("Norma lub zapotrzebowanie", m[3]) + pole("Niedobór", m[4]) + pole(m[0] === "t" ? "Zatrucie" : "Nadmiar i działania niepożądane", m[5]) + pole("Zastosowanie w medycynie", m[6]) : "<p>Nie ma znanej roli w organizmie ani rutynowego zastosowania w medycynie.</p>"}
+      <div class="filters">${m ? `<button type="button" class="btn" id="pierwN">Do notatek</button><button type="button" class="btn" id="pierwF">Do fiszek</button>` : ""}<button type="button" class="btn" id="pierwW">Szukaj publikacji</button></div></div></div>`;
+    if (m) { $("pierwN").onclick = () => dodajNotatke(`${n} (${s})`, "biochemia", ["Występowanie", "Rola", "Norma", "Niedobór", "Nadmiar", "Zastosowanie"].map((t, i) => m[i + 1] && `${t}: ${m[i + 1]}`).filter(Boolean).join("\n")); $("pierwF").onclick = () => dodajFiszke("Biochemia", `${n} (${s}): rola i klinika`, [m[2], m[4] && "Niedobór: " + m[4], m[5] && "Nadmiar: " + m[5], m[6]].filter(Boolean).join(". ")); }
+    $("pierwW").onclick = () => szukajArtykulow(n);
+  };
+  $("pierwTab").addEventListener("click", (e) => { const b = e.target.closest("[data-z]"); if (b) { pokazPierwiastek(+b.dataset.z); if (innerWidth < 900) $("pierwOpis").scrollIntoView({ behavior: "smooth" }); } });
+  pokazPierwiastek(26);
+})();
