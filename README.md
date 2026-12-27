@@ -11,12 +11,12 @@ Interaktywna strona do nauki medycyny po polsku: atlas 3D całego ciała, wirtua
 - **Atlas 3D:** ponad 3000 struktur, ciało mężczyzny, kobiety i dziecka, egzamin ze szpilkami
 - **Procesy:** przepływ krwi, krążenie płodowe, cykl miesiączkowy, ciąża, nefron, impuls nerwowy
 - **Dyżur bez końca:** 24 scenariusze, wywiad, badania, rozpoznanie, leczenie i omówienie
-- **Sala operacyjna:** szycie rany, wyrostek i pęcherzyk laparoskopowo, z oceną precyzji i wiedzy
+- **Sala operacyjna:** 142 operacje z 15 dziedzin, od kolana po serce. Wskazujesz miejsce, bierzesz narzędzie i robisz kroki po kolei
 - **Laboratorium:** stół z 31 odczynnikami i 29 reakcjami do odkrycia, miareczkowanie, spektrofotometr, próby w probówce, grupy krwi, barwienie Grama, osmoza, gazometria
 - **Nauka:** plan do dnia egzaminu, sprawa dnia, mylące pary i fiszki
 - **Pierwiastki:** układ okresowy z rolą w medycynie
 - **77 specjalizacji:** tematy, zabiegi, narzędzia, procedury krok po kroku
-- **EKG, RTG, preparaty, leki, encyklopedia chorób, artykuły naukowe, książki, notatki i fiszki**
+- **EKG, RTG, preparaty, leki, encyklopedia chorób, artykuły naukowe, darmowe podręczniki, notatki i fiszki**
 
 ## Jak uruchomić u siebie
 
