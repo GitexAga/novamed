@@ -25,6 +25,9 @@
   <script src="dane/specjalizacje.js" defer></script>
   <script src="dane/praktyka.js" defer></script>
   <script src="dane/ksiazki.js" defer></script>
+  <script src="dane/operacje.js" defer></script>
+  <script src="dane/odczynniki.js" defer></script>
+  <script src="dane/sprawy.js" defer></script>
   <script src="app.js" defer></script>
   <script src="js/nauka.js" defer></script>
   <script src="js/artykuly.js" defer></script>
@@ -38,9 +41,12 @@
   <script src="js/lek.js" defer></script>
   <script src="js/procesy.js" defer></script>
   <script src="js/laboratorium.js" defer></script>
+  <script src="js/mieszalnia.js" defer></script>
+  <script src="js/sala.js" defer></script>
   <script src="js/pierwiastki.js" defer></script>
   <script src="js/ksiazki.js" defer></script>
   <script src="js/specjalizacje.js" defer></script>
+  <script src="js/plan.js" defer></script>
   <script src="js/start.js" defer></script>
 </head>
 <body>
@@ -53,8 +59,9 @@
       <nav class="nav" aria-label="Nawigacja główna">
         <details class="menu"><summary>Budowa</summary><div><a href="#atlas3d">Atlas 3D</a><a href="#procesy">Procesy</a><a href="#preparaty">Preparaty i chemia</a><a href="#pierwiastki">Pierwiastki</a></div></details>
         <details class="menu"><summary>Klinika</summary><div><a href="#specjalizacje">Specjalizacje</a><a href="#choroby">Choroby</a><a href="#farmakologia">Leki</a><a href="#obrazowanie">EKG i RTG</a></div></details>
-        <details class="menu"><summary>Praktyka</summary><div><a href="#pacjent">Wirtualny pacjent</a><a href="#laboratorium">Laboratorium</a><a href="#lab">Kalkulatory</a></div></details>
-        <details class="menu"><summary>Biblioteka</summary><div><a href="#ksiazki">Książki i PDF</a><a href="#artykuly">Artykuły</a><a href="#notatki">Notatki</a><a href="#fiszki">Fiszki</a></div></details>
+        <details class="menu"><summary>Praktyka</summary><div><a href="#pacjent">Wirtualny pacjent</a><a href="#sala">Sala operacyjna</a><a href="#laboratorium">Laboratorium</a><a href="#lab">Kalkulatory</a></div></details>
+        <details class="menu"><summary>Nauka</summary><div><a href="#nauka-plan">Plan nauki</a><a href="#sprawa">Sprawa dnia</a><a href="#pary">Mylące pary</a><a href="#fiszki">Fiszki</a><a href="#notatki">Notatki</a></div></details>
+        <details class="menu"><summary>Biblioteka</summary><div><a href="#ksiazki">Książki i PDF</a><a href="#artykuly">Artykuły</a></div></details>
         <a href="#lek">LEK</a>
       </nav>
       <div class="search-box">
@@ -117,7 +124,10 @@
         <a class="panel info-card" href="#procesy"><b>Procesy na żywo</b><span>Przepływ krwi, cykl, ciąża, nerka, impuls nerwowy</span></a>
         <a class="panel info-card" href="#specjalizacje"><b>77 specjalizacji</b><span>Czego się uczyć, zabiegi i narzędzia</span></a>
         <a class="panel info-card" href="#pacjent"><b>Dyżur bez końca</b><span>24 scenariusze, po każdym pacjencie następny</span></a>
-        <a class="panel info-card" href="#laboratorium"><b>Wirtualne laboratorium</b><span>Mieszaj, ogrzewaj, barw i zaczynaj od nowa</span></a>
+        <a class="panel info-card" href="#sala"><b>Sala operacyjna</b><span>Szycie rany, wyrostek i pęcherzyk krok po kroku</span></a>
+        <a class="panel info-card" href="#laboratorium"><b>Wirtualne laboratorium</b><span>31 odczynników, 8 zleceń i dziennik odkryć</span></a>
+        <a class="panel info-card" href="#nauka-plan"><b>Plan nauki</b><span>Codzienna lista zadań do dnia egzaminu</span></a>
+        <a class="panel info-card" href="#sprawa"><b>Sprawa dnia</b><span>Sześć wskazówek, jedna choroba</span></a>
         <a class="panel info-card" href="#pierwiastki"><b>Pierwiastki w medycynie</b><span>118 atomów, normy, niedobory i zatrucia</span></a>
         <a class="panel info-card" href="#preparaty"><b>Preparaty i chemia</b><span>35 opisanych zdjęć i wyszukiwarka kolejnych</span></a>
         <a class="panel info-card" href="#ksiazki"><b>Książki i PDF</b><span>Czytaj swoje pliki i stare atlasy</span></a>
@@ -273,13 +283,37 @@
     <section id="laboratorium" data-widok="laboratorium" class="section"><div class="container">
       <div class="section-head"><div><h2>Wirtualne laboratorium</h2><p>Mieszaj, sprawdzaj i zaczynaj od nowa, ile razy chcesz.</p></div></div>
       <div class="filters" id="labTryb"></div>
-      <div id="lab-prob" class="lab-siatka"><div class="panel"><h3>Próbki</h3><div class="filters" id="probProbki"></div><h3>Odczynniki</h3><div class="filters" id="probOdcz"></div></div>
+      <div id="lab-stol" class="stol-siatka"><div class="panel stol-polka" id="stolPolka"></div>
+        <div class="panel lab-srodek"><div id="stolObraz"></div><div class="filters srodek"><button type="button" class="btn" id="stolMiesz">Wymieszaj</button><button type="button" class="btn" id="stolGrzej">Ogrzej</button><button type="button" class="btn" id="stolCofnij">Cofnij</button><button type="button" class="btn active" id="stolWylej">Wylej</button></div><div id="stolOpis" aria-live="polite"></div><button type="button" class="btn" id="stolNot">Do notatek</button></div>
+        <div><div class="panel"><h3>Zlecenia</h3><div id="stolZlec" class="zlecenia"></div></div><div class="panel" style="margin-top:14px"><div class="panel-head"><b>Dziennik odkryć</b><span id="stolIle"></span></div><ol id="stolDziennik" class="dziennik"></ol><button type="button" class="btn" id="stolPodp">Podpowiedz reakcję</button><p id="stolPodpT" class="zrodlo" aria-live="polite" style="margin-top:8px"></p></div></div>
+        <p class="zrodlo stol-uwaga">To symulacja. W domu nie mieszaj środków chemicznych: wybielacz z kwasem lub amoniakiem uwalnia trujące gazy. Podane pH jest przybliżone.</p></div>
+      <div id="lab-miar" class="proc-siatka rowne" hidden><div class="panel lab-srodek"><div id="miarObraz"></div><div class="filters srodek"><button type="button" class="btn" id="miarKropla">Kropla</button><button type="button" class="btn active" id="miarLej">Przytrzymaj, żeby lać</button></div></div><div class="panel"><div id="miarWykres"></div><div id="miarOpis"></div><div class="filters"><button type="button" class="btn" id="miarReset">Od nowa</button><button type="button" class="btn" id="miarNowe">Nowa próbka</button></div></div></div>
+      <div id="lab-spek" class="proc-siatka rowne" hidden><div class="panel"><div id="spekObraz"></div><h3>Kuwety</h3><div class="filters" id="spekPr"></div><button type="button" class="btn" id="spekNowy">Nowy pacjent</button></div><div class="panel"><div id="spekWykres"></div><div id="spekOpis"></div></div></div>
+      <div id="lab-prob" class="lab-siatka" hidden><div class="panel"><h3>Próbki</h3><div class="filters" id="probProbki"></div><h3>Odczynniki</h3><div class="filters" id="probOdcz"></div></div>
         <div class="panel lab-srodek"><div id="probObraz"></div><div class="filters"><button type="button" class="btn" id="probMiesz">Wymieszaj</button><button type="button" class="btn" id="probGrzej">Ogrzej</button><button type="button" class="btn" id="probCzekaj">Odczekaj 10 minut w 37 °C</button></div></div>
         <div class="panel"><div id="probOpis" aria-live="polite"></div><div class="filters" style="margin-top:14px"><button type="button" class="btn active" id="probReset">Od nowa</button><button type="button" class="btn" id="probWyplucz">Wypłucz probówkę</button><button type="button" class="btn" id="probZagadka">Nieznana próbka</button><button type="button" class="btn" id="probNot">Do notatek</button></div></div></div>
       <div id="lab-krwi" hidden><div class="panel"><div id="krwiPlytka" class="plytka"></div><div id="krwiOpis" aria-live="polite"></div><div class="filters" style="margin-top:14px"><button type="button" class="btn active" id="krwiNowy">Nowy pacjent</button><button type="button" class="btn" id="krwiReset">Od nowa</button></div></div></div>
       <div id="lab-gram" class="proc-siatka rowne" hidden><div class="panel" id="gramObraz"></div><div class="panel"><select id="gramBakt" class="pole" aria-label="Bakteria"></select><h3>Odczynniki</h3><p class="zrodlo">Użyj ich we właściwej kolejności.</p><div class="filters" id="gramKroki"></div><div id="gramOpis" aria-live="polite"></div><button type="button" class="btn active" id="gramReset">Od nowa</button></div></div>
       <div id="lab-osmo" class="proc-siatka rowne" hidden><div class="panel" id="osmoObraz"></div><div class="panel"><label class="suwak-l"><span id="osmoT"></span><input type="range" class="suwak" id="osmoNacl" min="0.1" max="3" step="0.05" value="0.9" aria-label="Stężenie NaCl" /></label><div id="osmoOpis" aria-live="polite"></div><button type="button" class="btn active" id="osmoReset">Od nowa</button></div></div>
       <div id="lab-gaz" hidden><div class="panel"><label class="suwak-l">pCO₂: <span id="gazCo2T"></span><input type="range" class="suwak" id="gazCo2" min="15" max="100" value="40" /></label><label class="suwak-l">HCO₃⁻: <span id="gazHco3T"></span><input type="range" class="suwak" id="gazHco3" min="4" max="48" value="24" /></label><div id="gazOpis" aria-live="polite"></div><div class="filters"><button type="button" class="btn active" id="gazReset">Od nowa</button><button type="button" class="btn" data-gaz="20,7">Kwasica ketonowa</button><button type="button" class="btn" data-gaz="78,27">Zatrucie opioidami</button><button type="button" class="btn" data-gaz="48,38">Uporczywe wymioty</button><button type="button" class="btn" data-gaz="24,22">Napad paniki</button></div></div></div>
+    </div></section>
+
+    <!-- SALA OPERACYJNA -->
+    <section id="sala" data-widok="sala" class="section"><div class="container">
+      <div class="section-head"><div><h2>Sala operacyjna</h2><p>Weź narzędzie, wykonaj krok, odpowiedz zespołowi.</p></div><label class="przel"><input type="checkbox" id="salaEgz" /> Tryb egzaminu, bez podpowiedzi</label></div><div id="salaEkran"></div>
+    </div></section>
+
+    <!-- NAUKA: PLAN, SPRAWA DNIA, PARY -->
+    <section id="nauka-plan" data-widok="plan" class="section"><div class="container">
+      <div class="section-head"><div><h2>Plan nauki</h2><p>Codziennie krótka lista. Czego nie zdążysz, samo przejdzie na jutro.</p></div><button type="button" class="btn" id="planReset">Zacznij plan od nowa</button></div>
+      <div class="plan-siatka"><div class="panel" id="planDzis"></div><div><div class="panel plan-ust" id="planUst"></div><div class="panel" id="planStan" style="margin-top:14px"></div></div></div><h3 class="odstep">Najbliższe dni</h3><div class="plan-tydz" id="planTydz"></div>
+    </div></section>
+    <section id="sprawa" data-widok="sprawa" class="section"><div class="container">
+      <div class="section-head"><div><h2>Sprawa dnia</h2><p>Codziennie jedna choroba. Im mniej wskazówek zużyjesz, tym więcej punktów.</p></div></div><datalist id="sprLista"></datalist>
+      <div class="proc-siatka"><div class="panel" id="sprEkran" aria-live="polite"></div><div class="panel" id="sprBok"></div></div>
+    </div></section>
+    <section id="pary" data-widok="pary" class="section"><div class="container">
+      <div class="section-head"><div><h2>Mylące pary</h2><p>Dwie podobne choroby, sześć cech. Do której pasuje każda z nich?</p></div></div><div class="filters" id="paryLista"></div><div class="panel" id="paryEkran" aria-live="polite"></div>
     </div></section>
 
     <!-- KSIĄŻKI -->

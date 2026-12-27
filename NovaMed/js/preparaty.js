@@ -17,14 +17,14 @@ const bezp = (u) => (/^https:\/\/([a-z]+\.)?wikimedia\.org\//.test(u) ? u : "");
 /* Wikimedia odrzuca zbyt wiele próśb naraz: pobieramy po 3 zdjęcia i ponawiamy nieudane */
 const kolejkaFoto = []; let fotoWToku = 0;
 function nastepneFoto() {
-  while (fotoWToku < 3 && kolejkaFoto.length) { const z = kolejkaFoto.shift(); fotoWToku++; z().finally(() => { fotoWToku--; nastepneFoto(); }); }
+  while (fotoWToku < 2 && kolejkaFoto.length) { const z = kolejkaFoto.shift(); fotoWToku++; z().finally(() => { fotoWToku--; nastepneFoto(); }); }
 }
 function pobierzFoto(img, url) {
   return new Promise((ok, nie) => {
     kolejkaFoto.push(async () => {
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 7; i++) {
         const udane = await new Promise((r) => { img.onload = () => r(true); img.onerror = () => r(false); img.removeAttribute("src"); img.src = url; });
-        if (udane) return ok(); await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+        if (udane) return ok(); await new Promise((r) => setTimeout(r, 2000 * (i + 1)));
       }
       nie();
     }); nastepneFoto();
@@ -41,14 +41,16 @@ async function wstawZdjecie(box, plik, alt, male) {
 }
 const podpisZdjecia = (z) => (z ? `Zdjęcie: ${esc(z.autor)}, ${esc(z.lic)}, <a href="${esc(bezp(z.strona))}" target="_blank" rel="noopener">plik źródłowy</a>` : "");
 
-let prepGrupa = "", prepQuiz = null;
+let prepGrupa = "", prepQuiz = null, widokFoto = null;
 const prepGrupy = [...new Set(preparaty.map((p) => p.g))];
 $("prepFiltry").innerHTML = ["Wszystkie", ...prepGrupy].map((g, i) => `<button type="button" class="chip${i ? "" : " active"}" data-g="${i ? g : ""}">${g}</button>`).join("");
 $("prepFiltry").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; prepGrupa = b.dataset.g; $("prepFiltry").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b)); rysujPreparaty(); });
 function rysujPreparaty() {
   const l = preparaty.filter((p) => !prepGrupa || p.g === prepGrupa);
   $("prepSiatka").innerHTML = l.map((p) => `<button type="button" class="panel prep-karta" data-p="${preparaty.indexOf(p)}"><span class="prep-mini"></span><small>${p.g}</small><b>${p.n}</b></button>`).join("");
-  $("prepSiatka").querySelectorAll("[data-p]").forEach((b) => wstawZdjecie(b.querySelector(".prep-mini"), preparaty[b.dataset.p].plik, "", true));
+  /* zdjęcie pobiera się dopiero, gdy karta zbliża się do ekranu */
+  widokFoto?.disconnect(); widokFoto = new IntersectionObserver((w) => w.forEach((x) => { if (!x.isIntersecting) return; widokFoto.unobserve(x.target); wstawZdjecie(x.target.querySelector(".prep-mini"), preparaty[x.target.dataset.p].plik, "", true); }), { rootMargin: "250px" });
+  $("prepSiatka").querySelectorAll("[data-p]").forEach((b) => widokFoto.observe(b));
 }
 $("prepSiatka").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) pokazPreparat(+b.dataset.p); });
 async function pokazPreparat(i) {

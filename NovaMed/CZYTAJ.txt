@@ -17,6 +17,8 @@ CO GDZIE ZMIENIAĆ
   dane/specjalizacje.js  77 specjalizacji   dane/praktyka.js      procedury i rysunki narzędzi
   dane/pierwiastki.js    pierwiastki        dane/ksiazki.js       lista książek
   js/procesy.js          krew, cykl, ciąża  js/laboratorium.js    doświadczenia
+  dane/operacje.js       sala operacyjna    dane/odczynniki.js    stół z odczynnikami
+  dane/sprawy.js         sprawa dnia i mylące pary
   js/sylwetki.js         proporcje kobiety i dziecka
   dane/cialo/            modele 3D warstw ciała (nie edytuj ręcznie)
   labo.css               wygląd

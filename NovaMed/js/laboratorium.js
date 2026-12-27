@@ -1,5 +1,5 @@
 /* WIRTUALNE LABORATORIUM: każde stanowisko ma przycisk „Od nowa” */
-const LABY = { prob: "Probówka i odczynniki", krwi: "Grupy krwi", gram: "Barwienie Grama", osmo: "Krwinka w roztworze", gaz: "pH krwi" };
+const LABY = { stol: "Stół z odczynnikami", miar: "Miareczkowanie", spek: "Spektrofotometr", prob: "Próby w probówce", krwi: "Grupy krwi", gram: "Barwienie Grama", osmo: "Krwinka w roztworze", gaz: "pH krwi" };
 $("labTryb").innerHTML = Object.entries(LABY).map(([k, n], i) => `<button type="button" class="chip${i ? "" : " active"}" data-stan="${k}">${n}</button>`).join("");
 $("labTryb").addEventListener("click", (e) => { const b = e.target.closest("[data-stan]"); if (!b) return; $("labTryb").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b)); Object.keys(LABY).forEach((k) => { $("lab-" + k).hidden = k !== b.dataset.stan; }); });
 
