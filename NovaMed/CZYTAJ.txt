@@ -15,9 +15,10 @@ CO GDZIE ZMIENIAĆ
   dane/opisy_ciala.js    opisy kliniczne struktur w atlasie całego ciała
   dane/pacjenci2.js      kolejni pacjenci na dyżur (imię, wiek i parametry losują się)
   dane/specjalizacje.js  77 specjalizacji   dane/praktyka.js      procedury i rysunki narzędzi
-  dane/pierwiastki.js    pierwiastki        dane/ksiazki.js       lista książek
+  dane/pierwiastki.js    pierwiastki        ksiazki_dane.js       lista książek
   js/procesy.js          krew, cykl, ciąża  js/laboratorium.js    doświadczenia
   dane/operacje.js       sala operacyjna    dane/odczynniki.js    stół z odczynnikami
+  katalog_operacji.js  139 operacji, jedna linia = jedna operacja (rysunki w katalog.js)
   dane/sprawy.js         sprawa dnia i mylące pary
   js/sylwetki.js         proporcje kobiety i dziecka
   dane/cialo/            modele 3D warstw ciała (nie edytuj ręcznie)

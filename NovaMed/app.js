@@ -348,6 +348,7 @@ function podpowiedzi() {
   zwiazki.filter((x) => bezOgonkow(x.n).includes(q)).slice(0, 2).forEach((x) => dodaj("chemia", x.n, () => { przejdzDo("preparaty"); pokazZwiazek(zwiazki.indexOf(x)); $("chemOpis").scrollIntoView({ block: "center" }); }));
   fiszkiStart.filter((x) => bezOgonkow(x.a).includes(q)).slice(0, 2).forEach((x) => dodaj("pojęcie", x.a, () => openModal("POJĘCIE · " + x.cat.toUpperCase(), x.a, x.b, [])));
   specjalizacje.filter((x) => bezOgonkow(x.n).includes(q)).slice(0, 3).forEach((x) => dodaj("specjalizacja", x.n, () => { przejdzDo("specjalizacje"); pokazSpecjalizacje(specjalizacje.indexOf(x)); }));
+  katalogOperacji.filter((x) => bezOgonkow(x.n + " " + x.org).includes(q)).slice(0, 4).forEach((x) => dodaj("operacja", x.n, () => { przejdzDo("sala"); novyKatalog.pokaz(x.id); }));
   procedury.filter((x) => bezOgonkow(x.n).includes(q)).slice(0, 2).forEach((x) => dodaj("procedura", x.n, () => openModal("PROCEDURA", x.n, "Uważaj: " + x.u, [{ label: "Kroki", items: x.k }])));
   pierwiastki.forEach((x, i) => { if (bezOgonkow(x[1]).startsWith(q)) dodaj("pierwiastek", x[1], () => { przejdzDo("pierwiastki"); pokazPierwiastek(i + 1); }); });
   dodaj("artykuły", `Szukaj publikacji: ${surowe}`, () => szukajArtykulow(surowe));
